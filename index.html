@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sushi Clicker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #fff3e6;
+    }
+
+    h1 {
+      color: #d94f30;
+    }
+
+    #sushiButton {
+      font-size: 90px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    #sushiButton:active {
+      transform: scale(0.9);
+    }
+
+    .stats {
+      font-size: 22px;
+      margin: 10px;
+    }
+
+    .shop {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      max-width: 1100px;
+      margin: 20px auto;
+    }
+
+    .item {
+      background: white;
+      border: 2px solid #ffb067;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #ff7043;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+
+    #dailyGift {
+      background: #2ecc71;
+      margin: 15px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🍣 Sushi Clicker 🍣</h1>
+
+  <div class="stats">Sushi: <span id="sushi">0</span></div>
+  <div class="stats">Per Click: <span id="perClick">1</span></div>
+  <div class="stats">Per Second: <span id="perSecond">0</span></div>
+
+  <button id="sushiButton">🍣</button>
+
+  <br>
+
+  <button id="dailyGift" onclick="claimDailyGift()">🎁 Claim Daily Free Sushi</button>
+
+  <h2>Shop</h2>
+  <div class="shop" id="shop"></div>
+
+  <script>
+    let sushi = Number(localStorage.getItem("sushi")) || 0;
+    let perClick = Number(localStorage.getItem("perClick")) || 1;
+    let perSecond = Number(localStorage.getItem("perSecond")) || 0;
+
+    let shopItems = [
+      { name: "Better Chopsticks", cost: 10, click: 1, auto: 0 },
+      { name: "Soy Sauce Boost", cost: 25, click: 2, auto: 0 },
+      { name: "Wasabi Power", cost: 50, click: 3, auto: 0 },
+      { name: "Tiny Sushi Chef", cost: 100, click: 0, auto: 1 },
+      { name: "Rice Cooker", cost: 150, click: 5, auto: 1 },
+      { name: "Salmon Farm", cost: 300, click: 0, auto: 5 },
+      { name: "Tuna Boat", cost: 500, click: 10, auto: 3 },
+      { name: "Sushi Robot", cost: 900, click: 0, auto: 12 },
+      { name: "Fancy Plate", cost: 1200, click: 25, auto: 0 },
+      { name: "Seaweed Factory", cost: 1800, click: 0, auto: 20 },
+      { name: "Golden Wasabi", cost: 2500, click: 40, auto: 5 },
+      { name: "Sushi Truck", cost: 4000, click: 0, auto: 50 },
+      { name: "Mall Sushi Stand", cost: 7000, click: 80, auto: 30 },
+      { name: "Master Sushi Chef", cost: 10000, click: 120, auto: 80 },
+      { name: "Sushi Restaurant", cost: 15000, click: 0, auto: 200 },
+      { name: "Luxury Bento Box", cost: 25000, click: 300, auto: 100 },
+      { name: "Sushi Delivery App", cost: 40000, click: 0, auto: 500 },
+      { name: "Dragon Roll Secret", cost: 65000, click: 700, auto: 300 },
+      { name: "Sushi Empire", cost: 100000, click: 1000, auto: 1000 },
+      { name: "Ocean Fish Market", cost: 180000, click: 0, auto: 2500 },
+      { name: "Alien Sushi Tech", cost: 300000, click: 4000, auto: 2000 },
+      { name: "Sushi Space Station", cost: 500000, click: 0, auto: 7000 },
+      { name: "Moon Rice Farm", cost: 900000, click: 10000, auto: 5000 },
+      { name: "Galaxy Sushi Chain", cost: 1500000, click: 0, auto: 20000 },
+      { name: "Infinity Sushi Roll", cost: 3000000, click: 50000, auto: 50000 }
+    ];
+
+    function updateDisplay() {
+      document.getElementById("sushi").textContent = Math.floor(sushi);
+      document.getElementById("perClick").textContent = perClick;
+      document.getElementById("perSecond").textContent = perSecond;
+
+      localStorage.setItem("sushi", sushi);
+      localStorage.setItem("perClick", perClick);
+      localStorage.setItem("perSecond", perSecond);
+
+      drawShop();
+      updateDailyButton();
+    }
+
+    document.getElementById("sushiButton").addEventListener("click", function() {
+      sushi += perClick;
+      updateDisplay();
+    });
+
+    function drawShop() {
+      const shop = document.getElementById("shop");
+      shop.innerHTML = "";
+
+      shopItems.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "item";
+
+        div.innerHTML = `
+          <h3>${index + 1}. ${item.name}</h3>
+          <p>Cost: ${item.cost} sushi</p>
+          <p>+${item.click} per click</p>
+          <p>+${item.auto} per second</p>
+          <button onclick="buyItem(${index})" ${sushi < item.cost ? "disabled" : ""}>
+            Buy
+          </button>
+        `;
+
+        shop.appendChild(div);
+      });
+    }
+
+    function buyItem(index) {
+      const item = shopItems[index];
+
+      if (sushi >= item.cost) {
+        sushi -= item.cost;
+        perClick += item.click;
+        perSecond += item.auto;
+
+        item.cost = Math.floor(item.cost * 1.35);
+
+        updateDisplay();
+      }
+    }
+
+    function claimDailyGift() {
+      const today = new Date().toDateString();
+      const lastClaim = localStorage.getItem("lastDailyGift");
+
+      if (lastClaim === today) {
+        alert("You already claimed your free sushi today!");
+        return;
+      }
+
+      const giftAmount = 100 + Math.floor(perSecond * 60) + perClick * 10;
+      sushi += giftAmount;
+
+      localStorage.setItem("lastDailyGift", today);
+      alert("You got " + giftAmount + " free sushi!");
+
+      updateDisplay();
+    }
+
+    function updateDailyButton() {
+      const today = new Date().toDateString();
+      const lastClaim = localStorage.getItem("lastDailyGift");
+      const button = document.getElementById("dailyGift");
+
+      if (lastClaim === today) {
+        button.disabled = true;
+        button.textContent = "🎁 Daily Gift Already Claimed";
+      } else {
+        button.disabled = false;
+        button.textContent = "🎁 Claim Daily Free Sushi";
+      }
+    }
+
+    setInterval(function() {
+      sushi += perSecond;
+      updateDisplay();
+    }, 1000);
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
