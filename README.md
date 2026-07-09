@@ -1,0 +1,2 @@
+# sushi-clicker
+click sushi
